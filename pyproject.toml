@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "platonic-ants"
+version = "0.1.0"
+description = "Platonic Ants: 50KB-2MB specialist micro-modules composed with jumping RMS-preserving Fleas and Loop-After-Pop ephemeral nogood circuits"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[tool.setuptools.packages.find]
+include = ["platonic_ants*"]
