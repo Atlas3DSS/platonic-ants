@@ -1,7 +1,7 @@
 {
   "schema": "ingine.platonic_scaling_law_presets/v1",
   "derived_empirically": true,
-  "prereg_sha256": "61951166bfb9d8cdcc809581ed162670f117456747a9370e9ab61738abcd1c19",
+  "source_experiment": "EXP12-W7-1-PLANCK-FLEA-ANT-SCALING-LAW",
   "certifies_zero_unknowns": false,
   "tiers": [
     {
