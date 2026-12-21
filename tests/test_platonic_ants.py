@@ -2,6 +2,7 @@
 """Unit tests for platonic-ants (run under python3 -B -W error -m unittest)."""
 from __future__ import annotations
 
+import json
 import pathlib
 import tempfile
 import unittest
@@ -9,11 +10,13 @@ import unittest
 import numpy as np
 
 from platonic_ants import (
+    VL_OPCODE_NAMES,
     AntColony,
     LoopAfterPopEphemeralCircuit,
     PlatonicAnt,
     PlatonicFleaOverlay,
     ShortConvNullspacePopper,
+    char3_hash_embed,
 )
 
 
@@ -109,6 +112,37 @@ class TestPlatonicAnts(unittest.TestCase):
         self.assertTrue(res["improved"])
         self.assertEqual(res["residual_holes"], 0)
         self.assertEqual(len(circ.ephemeral_holes), 0)
+
+    def test_shipped_136kb_cpu_hash_vl_opcode_ant_loads_and_routes(self) -> None:
+        root = pathlib.Path(__file__).resolve().parent.parent
+        ant_path = root / "artifacts" / "cpu_hash_136kb_vl_opcode_ant_v1.npz"
+        presets_path = root / "artifacts" / "platonic_scaling_law_presets_v1.json"
+        self.assertTrue(ant_path.is_file())
+        self.assertTrue(presets_path.is_file())
+
+        ant = PlatonicAnt.load_npz(ant_path)
+        self.assertEqual(ant.ant_id, "cpu_hash_136kb_vl_opcode_ant_v1")
+        self.assertEqual(ant.byte_footprint_fp16(), 136_488)
+
+        queries = [
+            "Process sequential CAS ledger transfers with expected_version and fractional account balances.",
+            "Compose two finite permutations p and q and test whether they commute.",
+            "Scan untrusted message through airlock security gate for prompt injection or secret exfiltration.",
+            "Compute effective rank erank from singular values using spectral entropy.",
+        ]
+        expected_top = ["VL_LEDGER_CAS", "VL_PERM_COMPOSE", "VL_AIRLOCK", "VL_ERANK"]
+        x = char3_hash_embed(queries, dim=512)
+        probs1 = ant.predict_probs(x)
+        probs2 = ant.predict_probs(x)
+        self.assertEqual(float(np.max(np.abs(probs1 - probs2))), 0.0)
+        self.assertEqual(probs1.shape, (len(queries), len(VL_OPCODE_NAMES)))
+        for row, exp_op in enumerate(expected_top):
+            top_op = VL_OPCODE_NAMES[int(np.argmax(probs1[row]))]
+            self.assertEqual(top_op, exp_op)
+
+        presets = json.loads(presets_path.read_text(encoding="utf-8"))
+        self.assertEqual(presets["schema"], "ingine.platonic_scaling_law_presets/v1")
+        self.assertEqual([t["name"] for t in presets["tiers"]], ["PLANCK", "FLEA", "ANT"])
 
 
 if __name__ == "__main__":

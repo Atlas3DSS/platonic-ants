@@ -17,9 +17,49 @@ import io
 import json
 import pathlib
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 
 import numpy as np
+
+VL_OPCODE_NAMES: tuple[str, ...] = (
+    "VL_LEDGER_CAS",
+    "VL_PVS_ROUTE",
+    "VL_CORR_NEFF",
+    "VL_AIRLOCK",
+    "VL_POSNORM",
+    "VL_PERM_COMPOSE",
+    "VL_MESH_EULER",
+    "VL_CLINICAL_RECON",
+    "VL_MCNEMAR",
+    "VL_SEAM_MISS",
+    "VL_KINSHIP_PARTITION",
+    "VL_ASR_PARETO",
+    "VL_FLEA_COMPRESS",
+    "VL_BELNAP",
+    "VL_MANSKI",
+    "VL_ERANK",
+    "VL_DIAG_WINS",
+    "VL_WILSON_CI",
+    "VL_RANS_BOUND",
+    "VL_CALC_FRAC",
+)
+
+
+def char3_hash_embed(texts: Sequence[str], dim: int = 512) -> np.ndarray:
+    """Zero-weight deterministic CPU char-3-gram + word-1-gram signed feature hash (length-invariant)."""
+    x = np.zeros((len(texts), dim), dtype=np.float32)
+    for row, txt in enumerate(texts):
+        s = txt.lower()
+        for i in range(len(s) - 2):
+            g = s[i : i + 3].encode("utf-8")
+            h = int.from_bytes(hashlib.blake2b(g, digest_size=4).digest(), "little")
+            x[row, h % dim] += 1.0 if ((h >> 31) & 1) == 0 else -1.0
+        for w in s.split():
+            if len(w) >= 3:
+                h = int.from_bytes(hashlib.blake2b(w.encode("utf-8"), digest_size=4).digest(), "little")
+                x[row, h % dim] += 2.0 if ((h >> 31) & 1) == 0 else -2.0
+    nrm = np.linalg.norm(x, axis=1, keepdims=True)
+    return x / np.maximum(nrm, 1e-8)
 
 
 def _rms(x: np.ndarray, axis: int = -1, keepdims: bool = True) -> np.ndarray:
@@ -49,20 +89,30 @@ class PlatonicAnt:
             tot += int(self.b_out.size) * 2
         return tot
 
-    def forward_residual(self, x: np.ndarray, gate_scale: float = 1.0) -> np.ndarray:
-        """Applies soft-capped specialist residual update (bounded activation prevents outlier blowup)."""
+    def forward_logits(self, x: np.ndarray) -> np.ndarray:
+        """Applies soft-capped specialist MLP without residual skip (for non-square routing/classifier Ants)."""
         xf = np.asarray(x, dtype=np.float64)
         h = xf @ np.asarray(self.w_in, dtype=np.float64)
         if self.b_in is not None:
             h = h + np.asarray(self.b_in, dtype=np.float64)
-        # Soft-capped smooth nonlinearity bounded in [-softcap_up, +softcap_up]
         sig = 1.0 / (1.0 + np.exp(-np.clip(h, -40.0, 40.0)))
         act = (self.softcap_gate * np.tanh(h / self.softcap_gate) * sig) * (
             self.softcap_up * np.tanh(h / self.softcap_up)
         )
-        delta = act @ np.asarray(self.w_out, dtype=np.float64)
+        out = act @ np.asarray(self.w_out, dtype=np.float64)
         if self.b_out is not None:
-            delta = delta + np.asarray(self.b_out, dtype=np.float64)
+            out = out + np.asarray(self.b_out, dtype=np.float64)
+        return out
+
+    def predict_probs(self, x: np.ndarray) -> np.ndarray:
+        """Multi-label sigmoid probabilities from forward_logits (pure NumPy, deterministic)."""
+        logits = self.forward_logits(x)
+        return 1.0 / (1.0 + np.exp(-np.clip(logits, -40.0, 40.0)))
+
+    def forward_residual(self, x: np.ndarray, gate_scale: float = 1.0) -> np.ndarray:
+        """Applies soft-capped specialist residual update (bounded activation prevents outlier blowup)."""
+        xf = np.asarray(x, dtype=np.float64)
+        delta = self.forward_logits(xf)
         return (xf + gate_scale * delta).astype(x.dtype, copy=False)
 
     def save_npz(self, path: str | pathlib.Path) -> str:

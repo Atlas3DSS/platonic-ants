@@ -6,17 +6,21 @@ Zero pickle, pure NumPy runtime (0 torch/API dependencies).
 from __future__ import annotations
 
 from .colony import (
+    VL_OPCODE_NAMES,
     AntColony,
     LoopAfterPopEphemeralCircuit,
     PlatonicAnt,
     PlatonicFleaOverlay,
     ShortConvNullspacePopper,
+    char3_hash_embed,
 )
 
 __all__ = [
+    "VL_OPCODE_NAMES",
     "AntColony",
     "LoopAfterPopEphemeralCircuit",
     "PlatonicAnt",
     "PlatonicFleaOverlay",
     "ShortConvNullspacePopper",
+    "char3_hash_embed",
 ]

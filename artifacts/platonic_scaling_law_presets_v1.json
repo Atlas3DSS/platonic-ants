@@ -1,0 +1,80 @@
+{
+  "schema": "ingine.platonic_scaling_law_presets/v1",
+  "derived_empirically": true,
+  "prereg_sha256": "61951166bfb9d8cdcc809581ed162670f117456747a9370e9ab61738abcd1c19",
+  "certifies_zero_unknowns": false,
+  "tiers": [
+    {
+      "name": "PLANCK",
+      "byte_range": "32 B - 1 KB",
+      "empirical_knee_bytes": 128,
+      "empirical_peak_bytes": 384,
+      "cpu_us_at_knee": 1.12,
+      "verified_metric": {
+        "task": "shortconv_nullspace_leaf_pop",
+        "knee_score": 0.91063,
+        "peak_score": 1.0,
+        "linear_lag_bleed": 0.0
+      },
+      "use_for": "ShortConv single-leaf blend/anti-blend, 1-bit Schmitt/Bullion gate, ephemeral nogood cut",
+      "cpu_capable": true
+    },
+    {
+      "name": "FLEA",
+      "byte_range": "1 KB - 16 KB",
+      "empirical_knee_bytes": 1920,
+      "empirical_peak_bytes": 1920,
+      "cpu_us_at_knee": 14.46,
+      "verified_metric": {
+        "task": "real_png_rms_preserving_subspace_flea",
+        "joint_score": 0.797,
+        "suppression": 0.81762,
+        "collateral_keep": 0.97477,
+        "overbudget_collapse_bytes": 2688
+      },
+      "use_for": "RMS-preserving subspace suppression/boosting, negative-constraint obedience, polarity flip",
+      "cpu_capable": true
+    },
+    {
+      "name": "ANT",
+      "byte_range": "16 KB - 2 MB",
+      "empirical_knee_bytes": [
+        17096,
+        8480
+      ],
+      "empirical_peak_bytes": [
+        136488,
+        263424
+      ],
+      "cpu_us_at_knee": [
+        0.355,
+        78.5
+      ],
+      "verified_metric": {
+        "cpu_opcode_router": {
+          "artifact": "artifacts/cpu_hash_136kb_vl_opcode_ant_v1.npz",
+          "fp16_bytes": 136488,
+          "npz_bytes": 137886,
+          "npz_sha256_prefix": "c9a81547f5805e33",
+          "disk_reload_max_abs_diff": 0.0,
+          "synthetic_val_f1": 0.99875,
+          "synthetic_recall_at_4": 1.0,
+          "cpu_us_per_query": 1.839,
+          "stock_qwen25_7b_brute_gym_pct": 19.44,
+          "stock_qwen25_7b_valid_calls_arm_a": 56,
+          "stock_qwen25_7b_valid_calls_arm_b": 60,
+          "stock_qwen25_7b_composed": "0/6"
+        },
+        "real_music_wav_refiner": {
+          "knee_bytes": 8480,
+          "knee_gain_db": 3.03,
+          "peak_bytes": 263424,
+          "peak_gain_db": 4.019,
+          "overfit_bytes": 526592
+        }
+      },
+      "use_for": "Multi-label VL op-code routing (0-weight CPU hash + Ant), real audio/music latent refiner, ShortConv equalizer",
+      "cpu_capable": true
+    }
+  ]
+}
