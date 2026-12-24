@@ -110,7 +110,10 @@ class PlatonicAnt:
         return 1.0 / (1.0 + np.exp(-np.clip(logits, -40.0, 40.0)))
 
     def forward_residual(self, x: np.ndarray, gate_scale: float = 1.0) -> np.ndarray:
-        """Applies soft-capped specialist residual update (bounded activation prevents outlier blowup)."""
+        """Applies soft-capped specialist residual update (bounded activation prevents outlier blowup).
+        Toggle-OFF (`gate_scale == 0.0`) short-circuits with 0 FLOPs and bit-exact 0.0 delta."""
+        if gate_scale == 0.0:
+            return np.array(x, copy=True)
         xf = np.asarray(x, dtype=np.float64)
         delta = self.forward_logits(xf)
         return (xf + gate_scale * delta).astype(x.dtype, copy=False)

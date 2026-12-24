@@ -44,6 +44,9 @@ class TestPlatonicAnts(unittest.TestCase):
             ant2 = PlatonicAnt.load_npz(p)
         y2 = ant2.forward_residual(x)
         self.assertEqual(float(np.max(np.abs(y1 - y2))), 0.0)
+        y_off = ant2.forward_residual(x, gate_scale=0.0)
+        self.assertEqual(float(np.max(np.abs(y_off - x))), 0.0)
+        self.assertEqual(y_off.dtype, x.dtype)
 
     def test_flea_rms_preserving_and_colony_composition(self) -> None:
         rng = np.random.default_rng(1337)

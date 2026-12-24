@@ -1,0 +1,212 @@
+{
+  "schema": "atlas_substrate_decomposition/v1",
+  "certifies_zero_unknowns": false,
+  "repo": "platonic-ants",
+  "t1_commit_sha": "a21d93a603ea077e2e1067a887501a2cbda8cabd",
+  "atomic_floor_status": "ALREADY_MINIMAL_ATOMIC_WITH_TOGGLE_OFF_SHORTCIRCUIT",
+  "runtime_dependencies": [
+    "numpy>=1.24"
+  ],
+  "hardware_env": {
+    "cpu": "AMD Ryzen 9 5900XT (16C/32T)",
+    "os": "Linux 6.8.0 x86_64",
+    "python": "3.12.3"
+  },
+  "tier_summary": {
+    "T0_VL_EXACT": 8,
+    "T1_NGRAM_LUT": 1,
+    "T2_LOW_LEVEL_KERNEL": 15,
+    "T3_MINIMAL_NEURAL_RESIDUAL": 3
+  },
+  "modules": {
+    "platonic_ants/__init__.py": {
+      "tier": "T0_VL_EXACT",
+      "substrate": "Pure Python stdlib re-export manifest",
+      "symbols": {}
+    },
+    "platonic_ants/colony.py": {
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "Pure NumPy BLAS/LAPACK + stdlib + 136 KB FP16 neural residual Ant",
+      "symbols": {
+        "VL_OPCODE_NAMES": {
+          "tier": "T0_VL_EXACT",
+          "substrate": "Immutable 20-entry verified ledger opcode tuple (O(1) index)",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "char3_hash_embed": {
+          "tier": "T1_NGRAM_LUT",
+          "substrate": "Zero-weight CPU char-3-gram + word-1-gram signed blake2b feature hash (dim=512)",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC",
+          "note": "Exact Unicode codepoint slicing + C-backed hashlib.blake2b required for parity with shipped 136 KB .npz weights"
+        },
+        "_rms": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Vectorized NumPy float64 RMS norm",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "PlatonicAnt.byte_footprint_fp16": {
+          "tier": "T0_VL_EXACT",
+          "substrate": "Exact integer byte accounting",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "PlatonicAnt.forward_logits": {
+          "tier": "T3_MINIMAL_NEURAL_RESIDUAL",
+          "substrate": "2-layer soft-capped FP16->FP64 specialist MLP (50 KB - 2 MB, <=4B ceiling)",
+          "toggle_off_zero": false,
+          "status": "ALREADY_MINIMAL_ATOMIC",
+          "note": "Non-residual classifier/router head (136,488 B FP16 shipped router)"
+        },
+        "PlatonicAnt.predict_probs": {
+          "tier": "T3_MINIMAL_NEURAL_RESIDUAL",
+          "substrate": "Clipped sigmoid over PlatonicAnt.forward_logits",
+          "toggle_off_zero": false,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "PlatonicAnt.forward_residual": {
+          "tier": "T3_MINIMAL_NEURAL_RESIDUAL",
+          "substrate": "Gated residual specialist update with T0 zero-FLOP Toggle-OFF=0.0 bypass",
+          "toggle_off_zero": true,
+          "status": "PUSHED_DOWN_TOGGLE_OFF_BYPASS",
+          "note": "gate_scale == 0.0 short-circuits directly to copy without running T3 matmuls"
+        },
+        "PlatonicAnt.save_npz": {
+          "tier": "T0_VL_EXACT",
+          "substrate": "Zero-pickle deterministic FP16 .npz serializer with SHA-256 receipt",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "PlatonicAnt.load_npz": {
+          "tier": "T0_VL_EXACT",
+          "substrate": "Zero-pickle (allow_pickle=False) deterministic FP16 .npz loader",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "PlatonicFleaOverlay.byte_footprint_fp16": {
+          "tier": "T0_VL_EXACT",
+          "substrate": "Exact integer byte accounting",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "PlatonicFleaOverlay.apply_rms_preserving": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Rank 1..8 orthonormal basis projection with RMS denominator preservation and polarity=0/gain=0.0 bypass",
+          "toggle_off_zero": true,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "ShortConvNullspacePopper.__init__": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "NumPy float64 tap-modulated reader precomputation",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "ShortConvNullspacePopper.make_leaf_flea": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "LAPACK reduced QR orthogonal projection (<1e-12 float64 lag bleed)",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "ShortConvNullspacePopper.linear_tap_responses": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "NumPy BLAS matrix-vector inner product",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "LoopAfterPopEphemeralCircuit.__init__": {
+          "tier": "T0_VL_EXACT",
+          "substrate": "Pure Python stdlib ephemeral nogood set state",
+          "toggle_off_zero": true,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "LoopAfterPopEphemeralCircuit.evaporate": {
+          "tier": "T0_VL_EXACT",
+          "substrate": "Pure Python stdlib zero-residue state reset",
+          "toggle_off_zero": true,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "LoopAfterPopEphemeralCircuit.run_monotonic": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Pure Python stdlib commit-or-keep Branch-and-Bound / Tabu loop with finally-block evaporation",
+          "toggle_off_zero": true,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "AntColony.register_ant": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Pure Python stdlib dict registry",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "AntColony.attach_flea": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Pure Python stdlib list attach",
+          "toggle_off_zero": null,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "AntColony.clear_fleas": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Pure Python stdlib zero-residue flea evaporation",
+          "toggle_off_zero": true,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "AntColony.run": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Sequential composition of persistent PlatonicAnt + jumping PlatonicFleaOverlay gates",
+          "toggle_off_zero": true,
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        }
+      }
+    },
+    "tests/test_platonic_ants.py": {
+      "tier": "T2_LOW_LEVEL_KERNEL",
+      "substrate": "Pure Python stdlib unittest verifier suite (5 tests)",
+      "symbols": {
+        "TestPlatonicAnts.test_ant_fp16_npz_zero_pickle_bitexact_roundtrip": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Verifier for FP16 .npz SHA-256 roundtrip (0.0 diff) and Toggle-OFF=0.0 bypass",
+          "status": "UPDATED_WITH_TOGGLE_OFF_ASSERTION"
+        },
+        "TestPlatonicAnts.test_flea_rms_preserving_and_colony_composition": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Verifier for RMS conservation (<1e-6) and flea evaporation",
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "TestPlatonicAnts.test_shortconv_cause_vs_prevent_blend_zero_lag_bleed": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Verifier for ShortConv QR nullspace (<1e-12 lag bleed)",
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "TestPlatonicAnts.test_loop_after_pop_ephemeral_circuit_improves_and_evaporates": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Verifier for monotonic Tabu/Benders improvement and 0 residual holes",
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        },
+        "TestPlatonicAnts.test_shipped_136kb_cpu_hash_vl_opcode_ant_loads_and_routes": {
+          "tier": "T2_LOW_LEVEL_KERNEL",
+          "substrate": "Verifier for 136,488 B FP16 VL opcode router and scaling-law presets JSON",
+          "status": "ALREADY_MINIMAL_ATOMIC"
+        }
+      }
+    }
+  },
+  "pushdowns_executed": [
+    {
+      "target": "platonic_ants/colony.py:PlatonicAnt.forward_residual",
+      "from_tier": "T3_MINIMAL_NEURAL_RESIDUAL",
+      "to_tier": "T0_VL_EXACT_BYPASS_ON_TOGGLE_OFF",
+      "change": "Short-circuit gate_scale == 0.0 directly to np.array(x, copy=True) with 0 neural FLOPs",
+      "measured_before_ms": 0.5743,
+      "measured_after_ms": 0.0051,
+      "speedup_x": 112.6,
+      "workload": "64x128 float32 batch on artifacts/platonic_ant_ref_small_256.npz with gate_scale=0.0",
+      "parity_proof": "max_abs_diff == 0.0, dtype preserved; all 5 unittest cases PASS under python3 -B -W error"
+    }
+  ],
+  "kill_predicates": [
+    "Falsified if PlatonicAnt.forward_residual(x, gate_scale=0.0) returns non-zero delta or changes x.dtype.",
+    "Falsified if shipped artifacts/cpu_hash_136kb_vl_opcode_ant_v1.npz deviates from 0.0 deterministic reload diff or fails 4/4 smoke opcode queries.",
+    "Falsified if ShortConvNullspacePopper(mode='prevent_blend') exceeds 1e-12 float64 lag bleed."
+  ]
+}
