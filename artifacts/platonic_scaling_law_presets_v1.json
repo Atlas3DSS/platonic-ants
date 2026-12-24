@@ -3,6 +3,21 @@
   "derived_empirically": true,
   "source_experiment": "EXP12-W7-1-PLANCK-FLEA-ANT-SCALING-LAW",
   "certifies_zero_unknowns": false,
+  "hardware": {
+    "w7_1_scaling_sweep": {
+      "gpu": "NVIDIA GeForce RTX 3090 (24 GiB VRAM)",
+      "cpu": "AMD Ryzen 9 5900XT 16-Core / 32-Thread Processor",
+      "host_ram_gib": 62,
+      "elapsed_s": 4.81,
+      "prereg_sha256": "61951166bfb9d8cdcc809581ed162670f117456747a9370e9ab61738abcd1c19"
+    },
+    "w7_2b_qwen25_7b_eval": {
+      "gpu": "Tesla V100-PCIE-32GB (32 GiB VRAM)",
+      "model": "Qwen/Qwen2.5-7B-Instruct (stock frozen weights, prefix-forced VL opcode routing, 36 items)",
+      "cpu_route_ms_all_36_items": 38.264,
+      "elapsed_s": 158.24
+    }
+  },
   "tiers": [
     {
       "name": "PLANCK",
@@ -14,7 +29,8 @@
         "task": "shortconv_nullspace_leaf_pop",
         "knee_score": 0.91063,
         "peak_score": 1.0,
-        "linear_lag_bleed": 0.0
+        "linear_lag_bleed_tolerance": 1e-12,
+        "linear_lag_bleed_verified_unit_max_abs": 6.66e-16
       },
       "use_for": "ShortConv single-leaf blend/anti-blend, 1-bit Schmitt/Bullion gate, ephemeral nogood cut",
       "cpu_capable": true

@@ -195,7 +195,7 @@ class ShortConvNullspacePopper:
     """Single-leaf subspace popper through fixed K-tap causal ShortConv_moe weights c_0..c_{K-1}.
     Computes exact tap-modulated reader vectors r_{s,tau} = r_s * c_tau:
       - cause_blend: sum_tau r_{s,tau} (constructive K-token echo from 1 single leaf flea)
-      - prevent_blend: projection of r_{s,0} onto span(r_{s,1..K-1})^perp (0 linear lag bleed!)"""
+      - prevent_blend: projection of r_{s,0} onto span(r_{s,1..K-1})^perp (< 1e-12 float64 QR lag bleed)"""
 
     def __init__(self, reader_vec: np.ndarray, conv_taps: np.ndarray):
         """conv_taps shape (K, d), tap 0 = current token, taps 1..K-1 = causal lags."""
